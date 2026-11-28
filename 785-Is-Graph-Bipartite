@@ -1,34 +1,28 @@
 class Solution {
-    
-    public boolean isBipartite(int[][] graph, int[] colors, int node, int color) {
+
+    private boolean dfs(int[][] graph, Boolean[] colors, int node, int prevNode, boolean color){
         
-        if(colors[node] != 0){
+        if(colors[node] != null){
             return colors[node] == color;
         }
-
-        colors[node] = color;
         
+        colors[node] = color;
         for(int neighbour : graph[node]){
-            if(!isBipartite(graph, colors, neighbour, -color)) {
-                return false;
-            }           
+            if(!dfs(graph, colors, neighbour, node, !color)) return false;
         }
         return true;
-    }
-    
-    
+    } 
+
     public boolean isBipartite(int[][] graph) {
-        int n = graph.length;
-        int[] colors = new int[n];   
+
+        int n =  graph.length;
+        Boolean[] colors = new Boolean[n];
 
         for(int i = 0 ; i < n ; i++){
-            if(colors[i] == 0){
-                if(!isBipartite(graph, colors, i, 1) ){
-                    return false;
-                }
+            if(colors[i] == null){
+                if(!dfs(graph, colors, i, -1, true)) return false;
             }
         }
         return true;
-
     }
 }
