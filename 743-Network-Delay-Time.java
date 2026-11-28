@@ -1,45 +1,49 @@
 class Solution {
     public int networkDelayTime(int[][] times, int n, int k) {
+        
 
         List<int[]>[] adj = new ArrayList[n];
-        for(int i = 0 ; i < n ; i++) adj[i] = new ArrayList<>();   
+        for(int i = 0 ; i < n ; i++){
+            adj[i] = new ArrayList<>();
+        }
 
         for(int[] time : times){
             int u = time[0] - 1, v = time[1] - 1, w = time[2];
             adj[u].add(new int[]{v, w});
         }
 
-        k--;
         int[] minDistance = new int[n];
         Arrays.fill(minDistance, Integer.MAX_VALUE);
+        k--;
 
-        // priority queue containing {node, currentDistance from source}
-        Queue<int[]> queue = new PriorityQueue<>((a, b) -> Integer.compare(a[1], b[1]));
-        queue.add(new int[]{k , 0});
+        Queue<int[]> minHeap = new PriorityQueue<>((a, b) -> Integer.compare(a[1], b[1]));
+        minHeap.add(new int[]{k, 0});
         minDistance[k] = 0;
 
-        while(!queue.isEmpty()){
-            int[] top = queue.poll();
-            int node = top[0], distance = top[1];
+        while(!minHeap.isEmpty()){
 
-            if(minDistance[node] < distance) continue;
+            int[] top = minHeap.poll();
 
-            for(int[] neighbourEdge : adj[node]){
-                int neighbour = neighbourEdge[0];
-                int neighbourDistance = distance + neighbourEdge[1];
+            int node = top[0], currentDistance = top[1];
 
-                if(minDistance[neighbour] > neighbourDistance){
+            if(currentDistance > minDistance[node]) continue;
+
+            for(int[] neighbourInfo : adj[node]){
+                int neighbour = neighbourInfo[0];
+                int neighbourDistance = currentDistance + neighbourInfo[1];
+
+                if(neighbourDistance < minDistance[neighbour]){
                     minDistance[neighbour] = neighbourDistance;
-                    queue.add(new int[]{neighbour , neighbourDistance});
+                    minHeap.add(new int[]{neighbour, neighbourDistance});
                 }
             }
         }
 
-        int maxTime = 0;
-        for(int time : minDistance){
-            if(time == Integer.MAX_VALUE) return -1;
-            maxTime = Math.max(maxTime, time);
+        int maxValue = Integer.MIN_VALUE;
+        for(int dist : minDistance){
+            if(dist == Integer.MAX_VALUE) return -1;
+            maxValue = Math.max(maxValue, dist);
         }
-        return maxTime;
+        return maxValue;
     }
 }
