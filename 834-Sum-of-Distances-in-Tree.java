@@ -4,30 +4,32 @@ class Solution {
     private int[] count;
     private int N;
 
-    private void dfs1(List<Integer>[] adj, int node, int parent){
+    private void postOrder(List<Integer>[] adj, int node, int prevNode){
         for(int neighbour : adj[node]){
-            if(neighbour == parent) continue;
-            dfs1(adj, neighbour, node);
+            if(neighbour == prevNode) continue;
+            postOrder(adj, neighbour, node);
             count[node] += count[neighbour];
             ans[node] += (ans[neighbour] + count[neighbour]);
         }
     }
 
-    private void dfs2(List<Integer>[] adj, int node, int parent){
+    private void preOrder(List<Integer>[] adj, int node, int prevNode){
+        
         for(int neighbour : adj[node]){
-            if(neighbour == parent) continue;
+            if(neighbour == prevNode) continue;
             ans[neighbour] = ans[node] - count[neighbour] + (N - count[neighbour]);
-            dfs2(adj, neighbour, node);
+            preOrder(adj, neighbour, node);
         }
     }
 
     public int[] sumOfDistancesInTree(int n, int[][] edges) {
 
-        N = n;
-        List<Integer>[] adj = new ArrayList[n];
+        
         this.ans = new int[n];
         this.count = new int[n];
+        N = n;
 
+        List<Integer>[] adj = new ArrayList[n];
         for(int i = 0 ; i < n ; i++){
             adj[i] = new ArrayList<>();
             count[i] = 1;
@@ -38,10 +40,9 @@ class Solution {
             adj[edge[1]].add(edge[0]);
         }
 
-        dfs1(adj, 0, -1);
-        dfs2(adj, 0, -1);
+        postOrder(adj, 0, -1);
+        preOrder(adj, 0, -1);
 
-        int[] dist = new int[n];
         return ans;
     }
 }
