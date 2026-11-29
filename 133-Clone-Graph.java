@@ -20,24 +20,24 @@ class Node {
 
 class Solution {
     
-    private Node cloneGraph(Node node, Map<Node, Node> actualToClonedNode) {
+    private Node cloneGraphUtil(Map<Node, Node> nodeToCopyNode, Node node) {
         
+        if(nodeToCopyNode.containsKey(node)) return nodeToCopyNode.get(node);
         if(node == null) return null;
-        if(actualToClonedNode.containsKey(node)) return actualToClonedNode.get(node);
 
-        Node root = new Node(node.val);
-        actualToClonedNode.put(node, root);
-
-        for(Node neighbour : node.neighbors){
-            root.neighbors.add(cloneGraph(neighbour, actualToClonedNode));
+        Node copyNode = new Node(node.val);
+        nodeToCopyNode.put(node, copyNode);
+        
+        for(int i = 0 ; i < node.neighbors.size() ; i++){
+            copyNode.neighbors.add(cloneGraphUtil(nodeToCopyNode, node.neighbors.get(i)));
         }
-        return root;
+        return copyNode;
     }
     
     public Node cloneGraph(Node node) {
-        
-        Map<Node, Node> actualToClonedNode = new HashMap<>();
 
-        return cloneGraph(node, actualToClonedNode);
+        Map<Node, Node> nodeToCopyNode = new HashMap<>(); 
+        cloneGraphUtil(nodeToCopyNode, node);  
+        return nodeToCopyNode.get(node);
     }
 }
